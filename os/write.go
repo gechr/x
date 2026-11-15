@@ -99,11 +99,29 @@ func resolveLinks(path string) (string, error) {
 			return "", err
 		}
 		if !filepath.IsAbs(target) {
-			target = rawDir(path) + string(filepath.Separator) + target
+			target, err = joinLinkTarget(path, target)
+			if err != nil {
+				return "", err
+			}
 		}
 		path = target
 	}
 	return "", &fs.PathError{Op: "resolve", Path: path, Err: errTooManyLinks}
+}
+
+// joinLinkTarget joins the relative `target` of the symlink at `link` to the
+// link's directory. On Unix the result is left uncleaned, so the kernel resolves
+// any ".." through symlinked directories. Windows cleans ".." from a path before
+// following links, so there the link's directory is resolved first.
+func joinLinkTarget(link, target string) (string, error) {
+	if !IsWindows() {
+		return rawDir(link) + string(filepath.Separator) + target, nil
+	}
+	dir, err := filepath.EvalSymlinks(filepath.Dir(link))
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, target), nil
 }
 
 // rawDir is [filepath.Dir] without cleaning, so ".." keeps its physical meaning.

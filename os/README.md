@@ -121,7 +121,7 @@ hello
 
 <a name="CopyFile"></a>
 
-## func [CopyFile](<https://github.com/gechr/x/blob/main/os/write.go#L170>)
+## func [CopyFile](<https://github.com/gechr/x/blob/main/os/write.go#L188>)
 
 ```go
 func CopyFile(src, dst string) error
@@ -158,7 +158,7 @@ hello
 
 <a name="EnsureDir"></a>
 
-## func [EnsureDir](<https://github.com/gechr/x/blob/main/os/write.go#L130>)
+## func [EnsureDir](<https://github.com/gechr/x/blob/main/os/write.go#L148>)
 
 ```go
 func EnsureDir(dir string, perm os.FileMode) error
@@ -194,7 +194,7 @@ true
 
 <a name="EnsureFile"></a>
 
-## func [EnsureFile](<https://github.com/gechr/x/blob/main/os/write.go#L149>)
+## func [EnsureFile](<https://github.com/gechr/x/blob/main/os/write.go#L167>)
 
 ```go
 func EnsureFile(path string, perm os.FileMode) error
