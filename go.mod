@@ -9,10 +9,10 @@ tool (
 )
 
 require (
-	charm.land/lipgloss/v2 v2.1.0
+	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/charmbracelet/x/ansi v0.11.9
-	github.com/gechr/gorules v0.0.4
+	github.com/gechr/gorules v0.0.5
 	github.com/lucasb-eyer/go-colorful v1.4.1
 	github.com/quasilyte/go-ruleguard/dsl v0.3.23
 	github.com/stretchr/testify v1.12.1
