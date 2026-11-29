@@ -33,11 +33,9 @@ func FormatTimeAgoFrom(t, now time.Time) string {
 	v := decompose(t, now)
 	if !v.future && v.days < DaysPerWeek {
 		// Count local calendar days independently of daylight saving transitions.
-		days := calendarDate(
-			now,
-		).Sub(calendarDate(t.In(now.Location()))) /
-			(HoursPerDay * time.Hour)
-		v.days = int(days)
+		today := calendarDate(now)
+		eventDate := calendarDate(t.In(now.Location()))
+		v.days = int(today.Sub(eventDate) / (HoursPerDay * time.Hour))
 		v.weeks = v.days / DaysPerWeek
 		if v.days == 1 {
 			return "yesterday"

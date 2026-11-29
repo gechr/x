@@ -358,7 +358,7 @@ Output:
 
 <a name="FormatTimeAgoCompact"></a>
 
-## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L56>)
+## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L57>)
 
 ```go
 func FormatTimeAgoCompact(t time.Time) string
@@ -384,7 +384,7 @@ Output:
 
 <a name="FormatTimeAgoCompactFrom"></a>
 
-## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L61>)
+## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L62>)
 
 ```go
 func FormatTimeAgoCompactFrom(t, now time.Time) string
