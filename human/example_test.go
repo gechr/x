@@ -51,9 +51,9 @@ func ExampleContractHome() {
 // FormatTimeAgo formats a time relative to the current time; see
 // [human.FormatTimeAgoFrom] for the full range of outputs.
 func ExampleFormatTimeAgo() {
-	fmt.Println(human.FormatTimeAgo(time.Now().Add(-90 * time.Minute)))
+	fmt.Println(human.FormatTimeAgo(time.Now().Add(-14 * 24 * time.Hour)))
 	// Output:
-	// 1 hour ago
+	// 2 weeks ago
 }
 
 // FormatTimeAgoCompact formats a time relative to the current time; see

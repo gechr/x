@@ -22,7 +22,7 @@ func TestFormatTimeAgoFrom(t *testing.T) {
 		{"3 hours", now.Add(-3 * time.Hour), "3 hours ago"},
 		{"90 minutes", now.Add(-90 * time.Minute), "1 hour ago"},
 		{"3 days", now.Add(-3 * 24 * time.Hour), "3 days ago"},
-		{"36 hours", now.Add(-36 * time.Hour), "1 day ago"},
+		{"36 hours", now.Add(-36 * time.Hour), "yesterday"},
 		{"14 days", now.Add(-14 * 24 * time.Hour), "2 weeks ago"},
 		{"10 days", now.Add(-10 * 24 * time.Hour), "1 week ago"},
 		{"60 days", now.Add(-60 * 24 * time.Hour), "2 months ago"},
@@ -56,9 +56,27 @@ func TestFormatTimeAgoFrom(t *testing.T) {
 	}
 }
 
+func TestFormatTimeAgoFromCalendarDays(t *testing.T) {
+	loc := time.FixedZone("UTC+2", 2*60*60)
+	now := time.Date(2025, time.May, 1, 0, 5, 0, 0, loc)
+
+	require.Equal(t, "3 minutes ago", FormatTimeAgoFrom(now.Add(-3*time.Minute).UTC(), now))
+	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-10*time.Minute).UTC(), now))
+	require.Equal(t, "2 days ago", FormatTimeAgoFrom(now.Add(-25*time.Hour).UTC(), now))
+}
+
+func TestFormatTimeAgoFromDaylightSaving(t *testing.T) {
+	loc, err := time.LoadLocation("America/New_York")
+	require.NoError(t, err)
+	now := time.Date(2025, time.November, 2, 23, 30, 0, 0, loc)
+
+	require.Equal(t, "24 hours ago", FormatTimeAgoFrom(now.Add(-24*time.Hour), now))
+	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-25*time.Hour), now))
+}
+
 func TestFormatTimeAgo(t *testing.T) {
 	// Smoke test: FormatTimeAgo delegates to FormatTimeAgoFrom with time.Now().
-	got := FormatTimeAgo(time.Now().UTC().Add(-10 * time.Second))
+	got := FormatTimeAgo(time.Now().Add(10 * time.Second))
 	require.Equal(t, "now", got)
 }
 

@@ -25,12 +25,24 @@ const (
 
 // FormatTimeAgo formats a time as a human-readable relative string (plain text).
 func FormatTimeAgo(t time.Time) string {
-	return FormatTimeAgoFrom(t, time.Now().UTC())
+	return FormatTimeAgoFrom(t, time.Now())
 }
 
-// FormatTimeAgoFrom formats a time relative to the given reference time `now`.
+// FormatTimeAgoFrom formats a time relative to the given reference time `now`. It uses "yesterday" for the previous calendar date in the timezone of `now`.
 func FormatTimeAgoFrom(t, now time.Time) string {
 	v := decompose(t, now)
+	if !v.future && v.days < DaysPerWeek {
+		// Count local calendar days independently of daylight saving transitions.
+		days := calendarDate(
+			now,
+		).Sub(calendarDate(t.In(now.Location()))) /
+			(HoursPerDay * time.Hour)
+		v.days = int(days)
+		v.weeks = v.days / DaysPerWeek
+		if v.days == 1 {
+			return "yesterday"
+		}
+	}
 	return formatDuration(
 		v.seconds,
 		v.minutes,
@@ -61,6 +73,11 @@ func FormatTimeAgoCompactFrom(t, now time.Time) string {
 		v.years,
 		v.future,
 	)
+}
+
+func calendarDate(t time.Time) time.Time {
+	year, month, day := t.Date()
+	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
 }
 
 type decomposed struct {
@@ -132,16 +149,19 @@ func formatDuration(seconds, minutes, hours, days, weeks, months, years int, fut
 	}
 
 	switch {
-	case seconds < SecondsPerMinute:
-		return "now"
-	case minutes == 1:
-		return wrapOne("minute")
-	case minutes < MinutesPerHour:
-		return wrap(minutes, "minutes")
-	case hours == 1:
-		return wrapOne("hour")
-	case hours < HoursPerDay:
-		return wrap(hours, "hours")
+	case days == 0:
+		switch {
+		case seconds < SecondsPerMinute:
+			return "now"
+		case minutes == 1:
+			return wrapOne("minute")
+		case minutes < MinutesPerHour:
+			return wrap(minutes, "minutes")
+		case hours == 1:
+			return wrapOne("hour")
+		default:
+			return wrap(hours, "hours")
+		}
 	case days == 1:
 		return wrapOne("day")
 	case days < DaysPerWeek:

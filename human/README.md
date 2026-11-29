@@ -345,20 +345,20 @@ func FormatTimeAgo(t time.Time) string
 **FormatTimeAgo** formats a time relative to the current time; see [human.FormatTimeAgoFrom](<#FormatTimeAgoFrom>) for the full range of outputs.
 
 ```go
-fmt.Println(human.FormatTimeAgo(time.Now().Add(-90 * time.Minute)))
+fmt.Println(human.FormatTimeAgo(time.Now().Add(-14 * 24 * time.Hour)))
 ```
 
 Output:
 
 ```text
-1 hour ago
+2 weeks ago
 ```
 
 </details>
 
 <a name="FormatTimeAgoCompact"></a>
 
-## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L47>)
+## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L56>)
 
 ```go
 func FormatTimeAgoCompact(t time.Time) string
@@ -384,7 +384,7 @@ Output:
 
 <a name="FormatTimeAgoCompactFrom"></a>
 
-## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L52>)
+## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L61>)
 
 ```go
 func FormatTimeAgoCompactFrom(t, now time.Time) string
@@ -421,7 +421,7 @@ in 2h
 func FormatTimeAgoFrom(t, now time.Time) string
 ```
 
-**FormatTimeAgoFrom** formats a time relative to the given reference time `now`.
+**FormatTimeAgoFrom** formats a time relative to the given reference time `now`. It uses "yesterday" for the previous calendar date in the timezone of `now`.
 
 <details><summary><b>Example</b></summary>
 
