@@ -23,20 +23,27 @@ const (
 	MonthsPerYear = 12
 )
 
+// calendarDaysAfterHours is the age from which past times are counted in calendar dates rather than hours.
+const calendarDaysAfterHours = 20
+
 // FormatTimeAgo formats a time as a human-readable relative string (plain text).
 func FormatTimeAgo(t time.Time) string {
 	return FormatTimeAgoFrom(t, time.Now())
 }
 
-// FormatTimeAgoFrom formats a time relative to the given reference time `now`. It uses "yesterday" for the previous calendar date in the timezone of `now`.
+// FormatTimeAgoFrom formats a time relative to the given reference time `now`.
+// From 20 hours ago up to a week ago, it counts calendar dates in the timezone
+// of `now`, capped at the number of full days elapsed, and uses "yesterday" for
+// 1 day.
 func FormatTimeAgoFrom(t, now time.Time) string {
 	v := decompose(t, now)
-	if !v.future && v.days < DaysPerWeek {
-		// Count local calendar days independently of daylight saving transitions.
+	if !v.future && v.hours >= calendarDaysAfterHours && v.days < DaysPerWeek {
+		// Count local calendar days independently of daylight saving transitions,
+		// but never more than the full days elapsed (25 hours ago is "yesterday").
 		today := calendarDate(now)
 		eventDate := calendarDate(t.In(now.Location()))
-		v.days = int(today.Sub(eventDate) / (HoursPerDay * time.Hour))
-		v.weeks = v.days / DaysPerWeek
+		calendarDays := int(today.Sub(eventDate) / (HoursPerDay * time.Hour))
+		v.days = min(calendarDays, max(v.days, 1))
 		if v.days == 1 {
 			return "yesterday"
 		}

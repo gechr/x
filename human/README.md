@@ -332,7 +332,7 @@ Output:
 
 <a name="FormatTimeAgo"></a>
 
-## func [FormatTimeAgo](<https://github.com/gechr/x/blob/main/human/time.go#L27>)
+## func [FormatTimeAgo](<https://github.com/gechr/x/blob/main/human/time.go#L30>)
 
 ```go
 func FormatTimeAgo(t time.Time) string
@@ -358,7 +358,7 @@ Output:
 
 <a name="FormatTimeAgoCompact"></a>
 
-## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L57>)
+## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L61>)
 
 ```go
 func FormatTimeAgoCompact(t time.Time) string
@@ -384,7 +384,7 @@ Output:
 
 <a name="FormatTimeAgoCompactFrom"></a>
 
-## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L62>)
+## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L66>)
 
 ```go
 func FormatTimeAgoCompactFrom(t, now time.Time) string
@@ -415,13 +415,13 @@ in 2h
 
 <a name="FormatTimeAgoFrom"></a>
 
-## func [FormatTimeAgoFrom](<https://github.com/gechr/x/blob/main/human/time.go#L32>)
+## func [FormatTimeAgoFrom](<https://github.com/gechr/x/blob/main/human/time.go#L35>)
 
 ```go
 func FormatTimeAgoFrom(t, now time.Time) string
 ```
 
-**FormatTimeAgoFrom** formats a time relative to the given reference time `now`. It uses "yesterday" for the previous calendar date in the timezone of `now`.
+**FormatTimeAgoFrom** formats a time relative to the given reference time `now`. From 20 hours ago up to a week ago, it counts calendar dates in the timezone of `now`, capped at the number of full days elapsed, and uses "yesterday" for 1 day.
 
 <details><summary><b>Example</b></summary>
 
