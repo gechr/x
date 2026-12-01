@@ -22,7 +22,9 @@ func TestFormatTimeAgoFrom(t *testing.T) {
 		{"3 hours", now.Add(-3 * time.Hour), "3 hours ago"},
 		{"90 minutes", now.Add(-90 * time.Minute), "1 hour ago"},
 		{"3 days", now.Add(-3 * 24 * time.Hour), "3 days ago"},
-		{"36 hours", now.Add(-36 * time.Hour), "yesterday"},
+		{"23 hours", now.Add(-23 * time.Hour), "23 hours ago"},
+		{"36 hours", now.Add(-36 * time.Hour), "1 day ago"},
+		{"50 hours", now.Add(-50 * time.Hour), "2 days ago"},
 		{"14 days", now.Add(-14 * 24 * time.Hour), "2 weeks ago"},
 		{"10 days", now.Add(-10 * 24 * time.Hour), "1 week ago"},
 		{"60 days", now.Add(-60 * 24 * time.Hour), "2 months ago"},
@@ -56,33 +58,59 @@ func TestFormatTimeAgoFrom(t *testing.T) {
 	}
 }
 
-func TestFormatTimeAgoFromCalendarDays(t *testing.T) {
+func TestFormatTimeAgoFromYesterdayThreshold(t *testing.T) {
 	loc := time.FixedZone("UTC+2", 2*60*60)
 	now := time.Date(2025, time.May, 1, 0, 5, 0, 0, loc)
+	opt := WithYesterdayThreshold(20 * time.Hour)
 
-	require.Equal(t, "3 minutes ago", FormatTimeAgoFrom(now.Add(-3*time.Minute).UTC(), now))
-	require.Equal(t, "10 minutes ago", FormatTimeAgoFrom(now.Add(-10*time.Minute).UTC(), now))
-	require.Equal(t, "19 hours ago", FormatTimeAgoFrom(now.Add(-19*time.Hour).UTC(), now))
-	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-20*time.Hour).UTC(), now))
-	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-25*time.Hour).UTC(), now))
-	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-47*time.Hour).UTC(), now))
-	require.Equal(t, "2 days ago", FormatTimeAgoFrom(now.Add(-48*time.Hour).UTC(), now))
-	require.Equal(t, "2 days ago", FormatTimeAgoFrom(now.Add(-71*time.Hour).UTC(), now))
-	require.Equal(t, "3 days ago", FormatTimeAgoFrom(now.Add(-72*time.Hour).UTC(), now))
+	require.Equal(t, "3 minutes ago", FormatTimeAgoFrom(now.Add(-3*time.Minute).UTC(), now, opt))
+	require.Equal(t, "10 minutes ago", FormatTimeAgoFrom(now.Add(-10*time.Minute).UTC(), now, opt))
+	require.Equal(t, "19 hours ago", FormatTimeAgoFrom(now.Add(-19*time.Hour).UTC(), now, opt))
+	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-20*time.Hour).UTC(), now, opt))
+	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-25*time.Hour).UTC(), now, opt))
+	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-47*time.Hour).UTC(), now, opt))
+	require.Equal(t, "2 days ago", FormatTimeAgoFrom(now.Add(-48*time.Hour).UTC(), now, opt))
+	require.Equal(t, "2 days ago", FormatTimeAgoFrom(now.Add(-71*time.Hour).UTC(), now, opt))
+	require.Equal(t, "3 days ago", FormatTimeAgoFrom(now.Add(-72*time.Hour).UTC(), now, opt))
 
 	evening := time.Date(2025, time.May, 1, 23, 0, 0, 0, loc)
-	require.Equal(t, "21 hours ago", FormatTimeAgoFrom(evening.Add(-21*time.Hour).UTC(), evening))
-	require.Equal(t, "yesterday", FormatTimeAgoFrom(evening.Add(-24*time.Hour).UTC(), evening))
-	require.Equal(t, "2 days ago", FormatTimeAgoFrom(evening.Add(-48*time.Hour).UTC(), evening))
+	require.Equal(
+		t,
+		"21 hours ago",
+		FormatTimeAgoFrom(evening.Add(-21*time.Hour).UTC(), evening, opt),
+	)
+	require.Equal(t, "yesterday", FormatTimeAgoFrom(evening.Add(-24*time.Hour).UTC(), evening, opt))
+	require.Equal(
+		t,
+		"2 days ago",
+		FormatTimeAgoFrom(evening.Add(-48*time.Hour).UTC(), evening, opt),
+	)
 }
 
-func TestFormatTimeAgoFromDaylightSaving(t *testing.T) {
+func TestFormatTimeAgoFromYesterdayThresholdDaylightSaving(t *testing.T) {
 	loc, err := time.LoadLocation("America/New_York")
 	require.NoError(t, err)
 	now := time.Date(2025, time.November, 2, 23, 30, 0, 0, loc)
+	opt := WithYesterdayThreshold(20 * time.Hour)
 
-	require.Equal(t, "24 hours ago", FormatTimeAgoFrom(now.Add(-24*time.Hour), now))
-	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-25*time.Hour), now))
+	require.Equal(t, "24 hours ago", FormatTimeAgoFrom(now.Add(-24*time.Hour), now, opt))
+	require.Equal(t, "yesterday", FormatTimeAgoFrom(now.Add(-25*time.Hour), now, opt))
+}
+
+func TestFormatTimeAgoFromYesterdayThresholdDisabled(t *testing.T) {
+	now := time.Date(2025, time.May, 1, 0, 5, 0, 0, time.UTC)
+
+	require.Equal(t, "23 hours ago", FormatTimeAgoFrom(now.Add(-23*time.Hour), now))
+	require.Equal(
+		t,
+		"23 hours ago",
+		FormatTimeAgoFrom(now.Add(-23*time.Hour), now, WithYesterdayThreshold(0)),
+	)
+	require.Equal(
+		t,
+		"1 day ago",
+		FormatTimeAgoFrom(now.Add(-25*time.Hour), now, WithYesterdayThreshold(-time.Hour)),
+	)
 }
 
 func TestFormatTimeAgo(t *testing.T) {

@@ -125,6 +125,18 @@ func ExampleFormatTimeAgoFrom() {
 	// in 2 hours
 }
 
+func ExampleWithYesterdayThreshold() {
+	now := time.Date(2024, time.June, 1, 9, 0, 0, 0, time.UTC)
+	opt := human.WithYesterdayThreshold(20 * time.Hour)
+	fmt.Println(human.FormatTimeAgoFrom(now.Add(-19*time.Hour), now, opt))
+	fmt.Println(human.FormatTimeAgoFrom(now.Add(-20*time.Hour), now, opt))
+	fmt.Println(human.FormatTimeAgoFrom(now.Add(-50*time.Hour), now, opt))
+	// Output:
+	// 19 hours ago
+	// yesterday
+	// 2 days ago
+}
+
 func ExampleFormatNumber() {
 	fmt.Println(human.FormatNumber(1234567, ","))
 	fmt.Println(human.FormatNumber(1234567, "."))

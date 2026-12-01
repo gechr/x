@@ -16,15 +16,17 @@ Package `human` formats bytes, durations, counts, numbers, and ordinals for huma
 - [func FormatNumberCompact(n int64) string](<#FormatNumberCompact>)
 - [func FormatOrdinal(n int) string](<#FormatOrdinal>)
 - [func FormatSIBytes(b float64) string](<#FormatSIBytes>)
-- [func FormatTimeAgo(t time.Time) string](<#FormatTimeAgo>)
+- [func FormatTimeAgo(t time.Time, opts ...TimeAgoOption) string](<#FormatTimeAgo>)
 - [func FormatTimeAgoCompact(t time.Time) string](<#FormatTimeAgoCompact>)
 - [func FormatTimeAgoCompactFrom(t, now time.Time) string](<#FormatTimeAgoCompactFrom>)
-- [func FormatTimeAgoFrom(t, now time.Time) string](<#FormatTimeAgoFrom>)
+- [func FormatTimeAgoFrom(t, now time.Time, opts ...TimeAgoOption) string](<#FormatTimeAgoFrom>)
 - [func ParseByteSize(s string) float64](<#ParseByteSize>)
 - [func ParseDuration(s string) (time.Duration, error)](<#ParseDuration>)
 - [func Plural(n int, singular, plural string) string](<#Plural>)
 - [func Pluralize(n int, singular, plural string) string](<#Pluralize>)
 - [type DurationFormatOptions](<#DurationFormatOptions>)
+- [type TimeAgoOption](<#TimeAgoOption>)
+  - [func WithYesterdayThreshold(threshold time.Duration) TimeAgoOption](<#WithYesterdayThreshold>)
 
 ## Constants
 
@@ -332,10 +334,10 @@ Output:
 
 <a name="FormatTimeAgo"></a>
 
-## func [FormatTimeAgo](<https://github.com/gechr/x/blob/main/human/time.go#L30>)
+## func [FormatTimeAgo](<https://github.com/gechr/x/blob/main/human/time.go#L27>)
 
 ```go
-func FormatTimeAgo(t time.Time) string
+func FormatTimeAgo(t time.Time, opts ...TimeAgoOption) string
 ```
 
 **FormatTimeAgo** formats a time as a human-readable relative string (plain text).
@@ -358,7 +360,7 @@ Output:
 
 <a name="FormatTimeAgoCompact"></a>
 
-## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L61>)
+## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L67>)
 
 ```go
 func FormatTimeAgoCompact(t time.Time) string
@@ -384,7 +386,7 @@ Output:
 
 <a name="FormatTimeAgoCompactFrom"></a>
 
-## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L66>)
+## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L72>)
 
 ```go
 func FormatTimeAgoCompactFrom(t, now time.Time) string
@@ -418,10 +420,10 @@ in 2h
 ## func [FormatTimeAgoFrom](<https://github.com/gechr/x/blob/main/human/time.go#L35>)
 
 ```go
-func FormatTimeAgoFrom(t, now time.Time) string
+func FormatTimeAgoFrom(t, now time.Time, opts ...TimeAgoOption) string
 ```
 
-**FormatTimeAgoFrom** formats a time relative to the given reference time `now`. From 20 hours ago up to a week ago, it counts calendar dates in the timezone of `now`, capped at the number of full days elapsed, and uses "yesterday" for 1 day.
+**FormatTimeAgoFrom** formats a time relative to the given reference time `now`. It counts elapsed 24-hour days, so 23 hours ago reads "23 hours ago" and 36 hours ago reads "1 day ago". Pass [WithYesterdayThreshold](<#WithYesterdayThreshold>) to count calendar dates and use "yesterday" instead.
 
 <details><summary><b>Example</b></summary>
 
@@ -589,3 +591,43 @@ type DurationFormatOptions struct {
     TrimTrailingZeros bool
 }
 ```
+
+<a name="TimeAgoOption"></a>
+
+## type [TimeAgoOption](<https://github.com/gechr/x/blob/main/human/time_options.go#L6>)
+
+**TimeAgoOption** configures [FormatTimeAgo](<#FormatTimeAgo>) and [FormatTimeAgoFrom](<#FormatTimeAgoFrom>).
+
+```go
+type TimeAgoOption func(*timeAgoConfig)
+```
+
+<a name="WithYesterdayThreshold"></a>
+
+### func [WithYesterdayThreshold](<https://github.com/gechr/x/blob/main/human/time_options.go#L16>)
+
+```go
+func WithYesterdayThreshold(threshold time.Duration) TimeAgoOption
+```
+
+**WithYesterdayThreshold** makes past times from `threshold` old up to a week old count calendar dates in the timezone of `now`, capped at the number of full days elapsed, and read "yesterday" for 1 day. A threshold of 0 or less keeps the default of counting elapsed 24-hour days.
+
+<details><summary><b>Example</b></summary>
+
+```go
+now := time.Date(2024, time.June, 1, 9, 0, 0, 0, time.UTC)
+opt := human.WithYesterdayThreshold(20 * time.Hour)
+fmt.Println(human.FormatTimeAgoFrom(now.Add(-19*time.Hour), now, opt))
+fmt.Println(human.FormatTimeAgoFrom(now.Add(-20*time.Hour), now, opt))
+fmt.Println(human.FormatTimeAgoFrom(now.Add(-50*time.Hour), now, opt))
+```
+
+Output:
+
+```text
+19 hours ago
+yesterday
+2 days ago
+```
+
+</details>
