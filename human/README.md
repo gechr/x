@@ -15,18 +15,18 @@ Package `human` formats bytes, durations, counts, numbers, and ordinals for huma
 - [func FormatNumber(n int64, sep string) string](<#FormatNumber>)
 - [func FormatNumberCompact(n int64) string](<#FormatNumberCompact>)
 - [func FormatOrdinal(n int) string](<#FormatOrdinal>)
+- [func FormatRelativeTime(t time.Time, opts ...RelativeTimeOption) string](<#FormatRelativeTime>)
 - [func FormatSIBytes(b float64) string](<#FormatSIBytes>)
-- [func FormatTimeAgo(t time.Time, opts ...TimeAgoOption) string](<#FormatTimeAgo>)
-- [func FormatTimeAgoCompact(t time.Time) string](<#FormatTimeAgoCompact>)
-- [func FormatTimeAgoCompactFrom(t, now time.Time) string](<#FormatTimeAgoCompactFrom>)
-- [func FormatTimeAgoFrom(t, now time.Time, opts ...TimeAgoOption) string](<#FormatTimeAgoFrom>)
 - [func ParseByteSize(s string) float64](<#ParseByteSize>)
 - [func ParseDuration(s string) (time.Duration, error)](<#ParseDuration>)
 - [func Plural(n int, singular, plural string) string](<#Plural>)
 - [func Pluralize(n int, singular, plural string) string](<#Pluralize>)
 - [type DurationFormatOptions](<#DurationFormatOptions>)
-- [type TimeAgoOption](<#TimeAgoOption>)
-  - [func WithYesterdayThreshold(threshold time.Duration) TimeAgoOption](<#WithYesterdayThreshold>)
+- [type RelativeTimeOption](<#RelativeTimeOption>)
+  - [func WithCalendar() RelativeTimeOption](<#WithCalendar>)
+  - [func WithCompact() RelativeTimeOption](<#WithCompact>)
+  - [func WithNow(now time.Time) RelativeTimeOption](<#WithNow>)
+  - [func WithNowThreshold(threshold time.Duration) RelativeTimeOption](<#WithNowThreshold>)
 
 ## Constants
 
@@ -304,6 +304,36 @@ Output:
 
 </details>
 
+<a name="FormatRelativeTime"></a>
+
+## func [FormatRelativeTime](<https://github.com/gechr/x/blob/main/human/time.go#L62>)
+
+```go
+func FormatRelativeTime(t time.Time, opts ...RelativeTimeOption) string
+```
+
+**FormatRelativeTime** formats `t` relative to the current time, such as "now", "5 minutes ago" or "in 2 days". Under 5 seconds reads "now". Otherwise it rounds to the nearest whole unit and moves up a unit early: 45 seconds reads "1 minute", 45 minutes "1 hour", 22 hours "1 day", 11 months "1 year". Pass [WithNow](<#WithNow>), [WithNowThreshold](<#WithNowThreshold>), [WithCompact](<#WithCompact>) or [WithCalendar](<#WithCalendar>) to change this.
+
+<details><summary><b>Example</b></summary>
+
+```go
+fmt.Println(human.FormatRelativeTime(time.Now().Add(-30 * time.Second)))
+fmt.Println(human.FormatRelativeTime(time.Now().Add(-50 * time.Minute)))
+fmt.Println(human.FormatRelativeTime(time.Now().Add(-36 * time.Hour)))
+fmt.Println(human.FormatRelativeTime(time.Now().Add(14 * 24 * time.Hour)))
+```
+
+Output:
+
+```text
+30 seconds ago
+1 hour ago
+2 days ago
+in 2 weeks
+```
+
+</details>
+
 <a name="FormatSIBytes"></a>
 
 ## func [FormatSIBytes](<https://github.com/gechr/x/blob/main/human/bytes.go#L105>)
@@ -328,120 +358,6 @@ Output:
 512 B
 1.50 KB
 5.00 GB
-```
-
-</details>
-
-<a name="FormatTimeAgo"></a>
-
-## func [FormatTimeAgo](<https://github.com/gechr/x/blob/main/human/time.go#L27>)
-
-```go
-func FormatTimeAgo(t time.Time, opts ...TimeAgoOption) string
-```
-
-**FormatTimeAgo** formats a time as a human-readable relative string (plain text).
-
-<details><summary><b>Example</b></summary>
-
-**FormatTimeAgo** formats a time relative to the current time; see [human.FormatTimeAgoFrom](<#FormatTimeAgoFrom>) for the full range of outputs.
-
-```go
-fmt.Println(human.FormatTimeAgo(time.Now().Add(-14 * 24 * time.Hour)))
-```
-
-Output:
-
-```text
-2 weeks ago
-```
-
-</details>
-
-<a name="FormatTimeAgoCompact"></a>
-
-## func [FormatTimeAgoCompact](<https://github.com/gechr/x/blob/main/human/time.go#L67>)
-
-```go
-func FormatTimeAgoCompact(t time.Time) string
-```
-
-**FormatTimeAgoCompact** formats a time as a compact relative string (e.g. `15m ago`).
-
-<details><summary><b>Example</b></summary>
-
-**FormatTimeAgoCompact** formats a time relative to the current time; see [human.FormatTimeAgoCompactFrom](<#FormatTimeAgoCompactFrom>) for the full range of outputs.
-
-```go
-fmt.Println(human.FormatTimeAgoCompact(time.Now().Add(-90 * time.Minute)))
-```
-
-Output:
-
-```text
-1h ago
-```
-
-</details>
-
-<a name="FormatTimeAgoCompactFrom"></a>
-
-## func [FormatTimeAgoCompactFrom](<https://github.com/gechr/x/blob/main/human/time.go#L72>)
-
-```go
-func FormatTimeAgoCompactFrom(t, now time.Time) string
-```
-
-**FormatTimeAgoCompactFrom** formats a time as a compact relative string relative to `now`.
-
-<details><summary><b>Example</b></summary>
-
-```go
-now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
-fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(-30*time.Second), now))
-fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(-90*time.Minute), now))
-fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(-3*24*time.Hour), now))
-fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(2*time.Hour), now))
-```
-
-Output:
-
-```text
-now
-1h ago
-3d ago
-in 2h
-```
-
-</details>
-
-<a name="FormatTimeAgoFrom"></a>
-
-## func [FormatTimeAgoFrom](<https://github.com/gechr/x/blob/main/human/time.go#L35>)
-
-```go
-func FormatTimeAgoFrom(t, now time.Time, opts ...TimeAgoOption) string
-```
-
-**FormatTimeAgoFrom** formats a time relative to the given reference time `now`. It counts elapsed 24-hour days, so 23 hours ago reads "23 hours ago" and 36 hours ago reads "1 day ago". Pass [WithYesterdayThreshold](<#WithYesterdayThreshold>) to count calendar dates and use "yesterday" instead.
-
-<details><summary><b>Example</b></summary>
-
-```go
-now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
-fmt.Println(human.FormatTimeAgoFrom(now.Add(-30*time.Second), now))
-fmt.Println(human.FormatTimeAgoFrom(now.Add(-90*time.Minute), now))
-fmt.Println(human.FormatTimeAgoFrom(now.Add(-3*24*time.Hour), now))
-fmt.Println(human.FormatTimeAgoFrom(now.Add(2*time.Hour), now))
-```
-
-Output:
-
-```text
-now
-1 hour ago
-3 days ago
-in 2 hours
 ```
 
 </details>
@@ -592,42 +508,125 @@ type DurationFormatOptions struct {
 }
 ```
 
-<a name="TimeAgoOption"></a>
+<a name="RelativeTimeOption"></a>
 
-## type [TimeAgoOption](<https://github.com/gechr/x/blob/main/human/time_options.go#L6>)
+## type [RelativeTimeOption](<https://github.com/gechr/x/blob/main/human/time_options.go#L6>)
 
-**TimeAgoOption** configures [FormatTimeAgo](<#FormatTimeAgo>) and [FormatTimeAgoFrom](<#FormatTimeAgoFrom>).
-
-```go
-type TimeAgoOption func(*timeAgoConfig)
-```
-
-<a name="WithYesterdayThreshold"></a>
-
-### func [WithYesterdayThreshold](<https://github.com/gechr/x/blob/main/human/time_options.go#L16>)
+**RelativeTimeOption** configures [FormatRelativeTime](<#FormatRelativeTime>).
 
 ```go
-func WithYesterdayThreshold(threshold time.Duration) TimeAgoOption
+type RelativeTimeOption func(*relativeTimeConfig)
 ```
 
-**WithYesterdayThreshold** makes past times from `threshold` old up to a week old count calendar dates in the timezone of `now`, capped at the number of full days elapsed, and read "yesterday" for 1 day. A threshold of 0 or less keeps the default of counting elapsed 24-hour days.
+<a name="WithCalendar"></a>
+
+### func [WithCalendar](<https://github.com/gechr/x/blob/main/human/time_options.go#L38>)
+
+```go
+func WithCalendar() RelativeTimeOption
+```
+
+**WithCalendar** counts days in calendar dates in the timezone of `now`, and reads "yesterday" or "tomorrow" for 1 date away. It only changes times that would otherwise read in days: a time on the same date stays in hours, and 7 dates away reads "1 week".
 
 <details><summary><b>Example</b></summary>
 
 ```go
-now := time.Date(2024, time.June, 1, 9, 0, 0, 0, time.UTC)
-opt := human.WithYesterdayThreshold(20 * time.Hour)
-fmt.Println(human.FormatTimeAgoFrom(now.Add(-19*time.Hour), now, opt))
-fmt.Println(human.FormatTimeAgoFrom(now.Add(-20*time.Hour), now, opt))
-fmt.Println(human.FormatTimeAgoFrom(now.Add(-50*time.Hour), now, opt))
+now := time.Date(2024, time.June, 5, 8, 0, 0, 0, time.UTC)
+opts := []human.RelativeTimeOption{human.WithNow(now), human.WithCalendar()}
+fmt.Println(human.FormatRelativeTime(now.Add(-21*time.Hour), opts...))
+fmt.Println(human.FormatRelativeTime(now.Add(-29*time.Hour), opts...))
+fmt.Println(human.FormatRelativeTime(now.Add(-33*time.Hour), opts...))
+fmt.Println(human.FormatRelativeTime(now.Add(22*time.Hour), opts...))
 ```
 
 Output:
 
 ```text
-19 hours ago
+21 hours ago
 yesterday
 2 days ago
+tomorrow
+```
+
+</details>
+
+<a name="WithCompact"></a>
+
+### func [WithCompact](<https://github.com/gechr/x/blob/main/human/time_options.go#L30>)
+
+```go
+func WithCompact() RelativeTimeOption
+```
+
+**WithCompact** uses short unit suffixes, such as "5m ago" or "in 2d".
+
+<details><summary><b>Example</b></summary>
+
+```go
+now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
+opts := []human.RelativeTimeOption{human.WithNow(now), human.WithCompact()}
+fmt.Println(human.FormatRelativeTime(now.Add(-90*time.Minute), opts...))
+fmt.Println(human.FormatRelativeTime(now.Add(3*24*time.Hour), opts...))
+```
+
+Output:
+
+```text
+2h ago
+in 3d
+```
+
+</details>
+
+<a name="WithNow"></a>
+
+### func [WithNow](<https://github.com/gechr/x/blob/main/human/time_options.go#L18>)
+
+```go
+func WithNow(now time.Time) RelativeTimeOption
+```
+
+**WithNow** formats relative to `now` instead of the current time.
+
+<details><summary><b>Example</b></summary>
+
+```go
+now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
+fmt.Println(human.FormatRelativeTime(now.Add(-3*time.Hour), human.WithNow(now)))
+```
+
+Output:
+
+```text
+3 hours ago
+```
+
+</details>
+
+<a name="WithNowThreshold"></a>
+
+### func [WithNowThreshold](<https://github.com/gechr/x/blob/main/human/time_options.go#L25>)
+
+```go
+func WithNowThreshold(threshold time.Duration) RelativeTimeOption
+```
+
+**WithNowThreshold** reads times less than `threshold` from now as "now", instead of the default 5 seconds. A time that rounds to 0 seconds always reads "now".
+
+<details><summary><b>Example</b></summary>
+
+```go
+now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
+opts := []human.RelativeTimeOption{human.WithNow(now), human.WithNowThreshold(time.Minute)}
+fmt.Println(human.FormatRelativeTime(now.Add(-40*time.Second), opts...))
+fmt.Println(human.FormatRelativeTime(now.Add(-2*time.Minute), opts...))
+```
+
+Output:
+
+```text
+now
+2 minutes ago
 ```
 
 </details>

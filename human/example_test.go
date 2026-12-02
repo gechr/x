@@ -48,22 +48,6 @@ func ExampleContractHome() {
 	// /etc/hosts
 }
 
-// FormatTimeAgo formats a time relative to the current time; see
-// [human.FormatTimeAgoFrom] for the full range of outputs.
-func ExampleFormatTimeAgo() {
-	fmt.Println(human.FormatTimeAgo(time.Now().Add(-14 * 24 * time.Hour)))
-	// Output:
-	// 2 weeks ago
-}
-
-// FormatTimeAgoCompact formats a time relative to the current time; see
-// [human.FormatTimeAgoCompactFrom] for the full range of outputs.
-func ExampleFormatTimeAgoCompact() {
-	fmt.Println(human.FormatTimeAgoCompact(time.Now().Add(-90 * time.Minute)))
-	// Output:
-	// 1h ago
-}
-
 func ExampleFormatIECBytes() {
 	fmt.Println(human.FormatIECBytes(512))
 	fmt.Println(human.FormatIECBytes(1536))
@@ -112,29 +96,57 @@ func ExampleFormatOrdinal() {
 	// 113th
 }
 
-func ExampleFormatTimeAgoFrom() {
-	now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
-	fmt.Println(human.FormatTimeAgoFrom(now.Add(-30*time.Second), now))
-	fmt.Println(human.FormatTimeAgoFrom(now.Add(-90*time.Minute), now))
-	fmt.Println(human.FormatTimeAgoFrom(now.Add(-3*24*time.Hour), now))
-	fmt.Println(human.FormatTimeAgoFrom(now.Add(2*time.Hour), now))
+func ExampleFormatRelativeTime() {
+	fmt.Println(human.FormatRelativeTime(time.Now().Add(-30 * time.Second)))
+	fmt.Println(human.FormatRelativeTime(time.Now().Add(-50 * time.Minute)))
+	fmt.Println(human.FormatRelativeTime(time.Now().Add(-36 * time.Hour)))
+	fmt.Println(human.FormatRelativeTime(time.Now().Add(14 * 24 * time.Hour)))
 	// Output:
-	// now
+	// 30 seconds ago
 	// 1 hour ago
-	// 3 days ago
-	// in 2 hours
+	// 2 days ago
+	// in 2 weeks
 }
 
-func ExampleWithYesterdayThreshold() {
-	now := time.Date(2024, time.June, 1, 9, 0, 0, 0, time.UTC)
-	opt := human.WithYesterdayThreshold(20 * time.Hour)
-	fmt.Println(human.FormatTimeAgoFrom(now.Add(-19*time.Hour), now, opt))
-	fmt.Println(human.FormatTimeAgoFrom(now.Add(-20*time.Hour), now, opt))
-	fmt.Println(human.FormatTimeAgoFrom(now.Add(-50*time.Hour), now, opt))
+func ExampleWithNow() {
+	now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
+	fmt.Println(human.FormatRelativeTime(now.Add(-3*time.Hour), human.WithNow(now)))
 	// Output:
-	// 19 hours ago
+	// 3 hours ago
+}
+
+func ExampleWithNowThreshold() {
+	now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
+	opts := []human.RelativeTimeOption{human.WithNow(now), human.WithNowThreshold(time.Minute)}
+	fmt.Println(human.FormatRelativeTime(now.Add(-40*time.Second), opts...))
+	fmt.Println(human.FormatRelativeTime(now.Add(-2*time.Minute), opts...))
+	// Output:
+	// now
+	// 2 minutes ago
+}
+
+func ExampleWithCompact() {
+	now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
+	opts := []human.RelativeTimeOption{human.WithNow(now), human.WithCompact()}
+	fmt.Println(human.FormatRelativeTime(now.Add(-90*time.Minute), opts...))
+	fmt.Println(human.FormatRelativeTime(now.Add(3*24*time.Hour), opts...))
+	// Output:
+	// 2h ago
+	// in 3d
+}
+
+func ExampleWithCalendar() {
+	now := time.Date(2024, time.June, 5, 8, 0, 0, 0, time.UTC)
+	opts := []human.RelativeTimeOption{human.WithNow(now), human.WithCalendar()}
+	fmt.Println(human.FormatRelativeTime(now.Add(-21*time.Hour), opts...))
+	fmt.Println(human.FormatRelativeTime(now.Add(-29*time.Hour), opts...))
+	fmt.Println(human.FormatRelativeTime(now.Add(-33*time.Hour), opts...))
+	fmt.Println(human.FormatRelativeTime(now.Add(22*time.Hour), opts...))
+	// Output:
+	// 21 hours ago
 	// yesterday
 	// 2 days ago
+	// tomorrow
 }
 
 func ExampleFormatNumber() {
@@ -165,17 +177,4 @@ func ExamplePlural() {
 	// Output:
 	// file
 	// files
-}
-
-func ExampleFormatTimeAgoCompactFrom() {
-	now := time.Date(2024, time.June, 1, 12, 0, 0, 0, time.UTC)
-	fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(-30*time.Second), now))
-	fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(-90*time.Minute), now))
-	fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(-3*24*time.Hour), now))
-	fmt.Println(human.FormatTimeAgoCompactFrom(now.Add(2*time.Hour), now))
-	// Output:
-	// now
-	// 1h ago
-	// 3d ago
-	// in 2h
 }

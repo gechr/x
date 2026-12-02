@@ -2,17 +2,39 @@ package human
 
 import "time"
 
-// TimeAgoOption configures [FormatTimeAgo] and [FormatTimeAgoFrom].
-type TimeAgoOption func(*timeAgoConfig)
+// RelativeTimeOption configures [FormatRelativeTime].
+type RelativeTimeOption func(*relativeTimeConfig)
 
-type timeAgoConfig struct {
-	yesterdayThreshold time.Duration
+const defaultNowThreshold = 5 * time.Second
+
+type relativeTimeConfig struct {
+	now          time.Time
+	nowThreshold time.Duration
+	calendar     bool
+	compact      bool
 }
 
-// WithYesterdayThreshold makes past times from `threshold` old up to a week old
-// count calendar dates in the timezone of `now`, capped at the number of full
-// days elapsed, and read "yesterday" for 1 day. A threshold of 0 or less keeps
-// the default of counting elapsed 24-hour days.
-func WithYesterdayThreshold(threshold time.Duration) TimeAgoOption {
-	return func(c *timeAgoConfig) { c.yesterdayThreshold = threshold }
+// WithNow formats relative to `now` instead of the current time.
+func WithNow(now time.Time) RelativeTimeOption {
+	return func(c *relativeTimeConfig) { c.now = now }
+}
+
+// WithNowThreshold reads times less than `threshold` from now as "now",
+// instead of the default 5 seconds. A time that rounds to 0 seconds always
+// reads "now".
+func WithNowThreshold(threshold time.Duration) RelativeTimeOption {
+	return func(c *relativeTimeConfig) { c.nowThreshold = threshold }
+}
+
+// WithCompact uses short unit suffixes, such as "5m ago" or "in 2d".
+func WithCompact() RelativeTimeOption {
+	return func(c *relativeTimeConfig) { c.compact = true }
+}
+
+// WithCalendar counts days in calendar dates in the timezone of `now`, and
+// reads "yesterday" or "tomorrow" for 1 date away. It only changes times that
+// would otherwise read in days: a time on the same date stays in hours, and 7
+// dates away reads "1 week".
+func WithCalendar() RelativeTimeOption {
+	return func(c *relativeTimeConfig) { c.calendar = true }
 }
