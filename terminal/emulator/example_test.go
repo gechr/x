@@ -9,7 +9,7 @@ import (
 func ExampleKnown() {
 	fmt.Println(emulator.Known())
 	// Output:
-	// [alacritty apple-terminal conemu contour foot ghostty gnome-terminal hyper iterm2 jetbrains kitty konsole mintty rio screen st tabby terminator termux tilix tmux urxvt vscode warp wezterm windows-terminal zed]
+	// [alacritty apple-terminal cmux conemu contour foot ghostty gnome-terminal herdr hyper iterm2 jetbrains kitty konsole mintty rex rio screen st tabby terminator termux tilix tmux urxvt vscode warp wezterm windows-terminal zed]
 }
 
 func ExampleIsKnown() {

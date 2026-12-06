@@ -21,6 +21,7 @@ func TestSupportsGraphemes_Term(t *testing.T) {
 		{"wezterm", true},
 		{"xterm-ghostty", true},
 		{"xterm-kitty", true},
+		{"xterm-rex", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.term, func(t *testing.T) {
@@ -37,6 +38,7 @@ func TestSupportsGraphemes_MarkerVars(t *testing.T) {
 		env  string
 		want bool
 	}{
+		{"CMUX_SURFACE_ID", true},
 		{"ITERM_SESSION_ID", true},
 		{"KITTY_WINDOW_ID", true},
 		{"WEZTERM_PANE", true},

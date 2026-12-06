@@ -22,6 +22,7 @@ var termPrograms = map[string]string{
 	"hyper":          Hyper,
 	"iterm.app":      ITerm2,
 	"mintty":         Mintty,
+	"rex":            Rex,
 	"rio":            Rio,
 	"tabby":          Tabby,
 	"terminator":     Terminator,
@@ -40,13 +41,22 @@ var termPrograms = map[string]string{
 // are nested both markers are present and the environment cannot identify
 // the innermost one; tmux is reported as the more common case. `TERM` cannot
 // break the tie either: both muxes commonly use `screen-256color`.
+//
+// Herdr removes `TMUX` and `STY` from its panes, so a Herdr marker alongside
+// either one means tmux or screen runs inside Herdr, and is checked last.
 var muxVars = []struct {
 	env  string
 	name string
 }{
 	{"TMUX", Tmux},
 	{"STY", Screen},
+	{"HERDR_ENV", Herdr},
 }
+
+// cmuxSurfaceVar is set in every cmux terminal. cmux exports
+// `TERM_PROGRAM=ghostty`, the terminal engine it embeds, so this variable is
+// the only way to tell cmux apart from Ghostty.
+const cmuxSurfaceVar = "CMUX_SURFACE_ID"
 
 // markerVars lists emulator-specific environment variables, checked in order.
 var markerVars = []struct {
@@ -56,6 +66,7 @@ var markerVars = []struct {
 	{"ALACRITTY_WINDOW_ID", Alacritty},
 	{"ALACRITTY_SOCKET", Alacritty},
 	{"ALACRITTY_LOG", Alacritty},
+	{cmuxSurfaceVar, Cmux},
 	{"ConEmuPID", ConEmu},
 	{"GHOSTTY_RESOURCES_DIR", Ghostty},
 	{"GNOME_TERMINAL_SCREEN", GNOMETerminal},
@@ -66,6 +77,7 @@ var markerVars = []struct {
 	{"KONSOLE_VERSION", Konsole},
 	{"KONSOLE_DBUS_SERVICE", Konsole},
 	{"KONSOLE_DBUS_SESSION", Konsole},
+	{"REX_BLOCK", Rex},
 	{"TERMINATOR_UUID", Terminator},
 	{"TERMUX_VERSION", Termux},
 	{"TILIX_ID", Tilix},
@@ -88,6 +100,7 @@ var termValues = map[string]string{
 	"wezterm":        WezTerm,
 	"xterm-ghostty":  Ghostty,
 	"xterm-kitty":    Kitty,
+	"xterm-rex":      Rex,
 }
 
 // Detect returns the terminal emulator hosting the process, or empty if it
@@ -112,6 +125,9 @@ func Detect() string {
 	}
 	program := strings.ToLower(strings.TrimSpace(os.Getenv(EnvTermProgram)))
 	if name, ok := termPrograms[program]; ok {
+		if name == Ghostty && os.Getenv(cmuxSurfaceVar) != "" {
+			return Cmux
+		}
 		return name
 	}
 	// JetBrains IDEs identify via `TERMINAL_EMULATOR`, e.g. `JetBrains-JediTerm`.
@@ -138,4 +154,17 @@ func normalizeTerm(term string) string {
 			return term
 		}
 	}
+}
+
+// EnvVars returns every environment variable consulted by [Detect], so callers
+// can isolate tests from the terminal running them.
+func EnvVars() []string {
+	vars := []string{EnvTerm, EnvTermProgram, EnvTerminalEmulator}
+	for _, m := range muxVars {
+		vars = append(vars, m.env)
+	}
+	for _, m := range markerVars {
+		vars = append(vars, m.env)
+	}
+	return vars
 }

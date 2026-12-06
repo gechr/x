@@ -10,17 +10,20 @@ import (
 const (
 	Alacritty       = "alacritty"
 	AppleTerminal   = "apple-terminal"
+	Cmux            = "cmux"
 	ConEmu          = "conemu"
 	Contour         = "contour"
 	Foot            = "foot"
 	Ghostty         = "ghostty"
 	GNOMETerminal   = "gnome-terminal"
+	Herdr           = "herdr"
 	Hyper           = "hyper"
 	ITerm2          = "iterm2"
 	JetBrains       = "jetbrains"
 	Kitty           = "kitty"
 	Konsole         = "konsole"
 	Mintty          = "mintty"
+	Rex             = "rex"
 	Rio             = "rio"
 	Screen          = "screen"
 	ST              = "st"
@@ -40,17 +43,20 @@ const (
 var knownEmulators = []string{
 	Alacritty,
 	AppleTerminal,
+	Cmux,
 	ConEmu,
 	Contour,
 	Foot,
 	Ghostty,
 	GNOMETerminal,
+	Herdr,
 	Hyper,
 	ITerm2,
 	JetBrains,
 	Kitty,
 	Konsole,
 	Mintty,
+	Rex,
 	Rio,
 	Screen,
 	ST,

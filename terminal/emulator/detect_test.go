@@ -30,6 +30,7 @@ func TestDetect_TermProgram(t *testing.T) {
 		{"ghostty", emulator.Ghostty},
 		{"iTerm.app", emulator.ITerm2},
 		{"mintty", emulator.Mintty},
+		{"rex", emulator.Rex},
 		{"vscode", emulator.VSCode},
 		{"zed", emulator.Zed},
 	}
@@ -50,6 +51,7 @@ func TestDetect_MarkerVars(t *testing.T) {
 	}{
 		{"ALACRITTY_LOG", emulator.Alacritty},
 		{"ALACRITTY_WINDOW_ID", emulator.Alacritty},
+		{"CMUX_SURFACE_ID", emulator.Cmux},
 		{"ConEmuPID", emulator.ConEmu},
 		{"GHOSTTY_RESOURCES_DIR", emulator.Ghostty},
 		{"GNOME_TERMINAL_SCREEN", emulator.GNOMETerminal},
@@ -57,6 +59,7 @@ func TestDetect_MarkerVars(t *testing.T) {
 		{"KITTY_WINDOW_ID", emulator.Kitty},
 		{"KONSOLE_DBUS_SERVICE", emulator.Konsole},
 		{"KONSOLE_VERSION", emulator.Konsole},
+		{"REX_BLOCK", emulator.Rex},
 		{"TERMINATOR_UUID", emulator.Terminator},
 		{"TERMUX_VERSION", emulator.Termux},
 		{"TILIX_ID", emulator.Tilix},
@@ -80,6 +83,7 @@ func TestDetect_Multiplexers(t *testing.T) {
 	}{
 		{"TMUX", emulator.Tmux},
 		{"STY", emulator.Screen},
+		{"HERDR_ENV", emulator.Herdr},
 	}
 	for _, tt := range tests {
 		t.Run(tt.env, func(t *testing.T) {
@@ -139,6 +143,7 @@ func TestDetect_Term(t *testing.T) {
 		{"wezterm", emulator.WezTerm},
 		{"xterm-ghostty", emulator.Ghostty},
 		{"xterm-kitty", emulator.Kitty},
+		{"xterm-rex", emulator.Rex},
 	}
 	for _, tt := range tests {
 		t.Run(tt.term, func(t *testing.T) {
@@ -188,6 +193,43 @@ func TestDetect_KittyLaunchedFromITerm2(t *testing.T) {
 	t.Setenv(emulator.EnvTerm, "xterm-kitty")
 
 	require.Equal(t, emulator.Kitty, emulator.Detect())
+}
+
+// TestDetect_CmuxReportsGhosttyTermProgram mirrors a cmux terminal, which
+// exports Ghostty's TERM_PROGRAM and resources directory alongside its own
+// surface ID.
+func TestDetect_CmuxReportsGhosttyTermProgram(t *testing.T) {
+	clearDetectEnv(t)
+	t.Setenv(emulator.EnvTerm, "xterm-256color")
+	t.Setenv(emulator.EnvTermProgram, "ghostty")
+	t.Setenv("GHOSTTY_RESOURCES_DIR", "/Applications/cmux.app/Contents/Resources/ghostty")
+	t.Setenv("CMUX_SURFACE_ID", "surface")
+
+	require.Equal(t, emulator.Cmux, emulator.Detect())
+}
+
+// TestDetect_EmulatorLaunchedFromCmux: another emulator started from a cmux
+// shell inherits CMUX_SURFACE_ID, but its own TERM_PROGRAM still wins.
+func TestDetect_EmulatorLaunchedFromCmux(t *testing.T) {
+	clearDetectEnv(t)
+	t.Setenv(emulator.EnvTerm, "xterm-256color")
+	t.Setenv(emulator.EnvTermProgram, "WezTerm")
+	t.Setenv("CMUX_SURFACE_ID", "surface")
+
+	require.Equal(t, emulator.WezTerm, emulator.Detect())
+}
+
+// TestDetect_HerdrNestedWithTmux: Herdr removes TMUX from its panes, so TMUX
+// alongside HERDR_ENV means tmux runs inside Herdr. Herdr inside tmux leaves
+// only HERDR_ENV.
+func TestDetect_HerdrNestedWithTmux(t *testing.T) {
+	clearDetectEnv(t)
+	t.Setenv(emulator.EnvTermProgram, "herdr")
+	t.Setenv("HERDR_ENV", "1")
+	require.Equal(t, emulator.Herdr, emulator.Detect())
+
+	t.Setenv("TMUX", "/private/tmp/tmux-501/default,4864,0")
+	require.Equal(t, emulator.Tmux, emulator.Detect())
 }
 
 func TestDetect_TermProgramTakesPrecedenceOverMarkers(t *testing.T) {

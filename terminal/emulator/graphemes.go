@@ -8,11 +8,13 @@ import "github.com/gechr/x/set"
 // with kitty, which never used wcwidth and rejected mode 2027 in favour of
 // its text-sizing protocol.
 var graphemeEmulators = set.New(
+	Cmux,
 	Contour,
 	Foot,
 	Ghostty,
 	ITerm2,
 	Kitty,
+	Rex,
 	Rio,
 	WezTerm,
 	WindowsTerminal,
