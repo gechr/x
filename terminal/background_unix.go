@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/sys/cpu"
 	"golang.org/x/sys/unix"
 	"golang.org/x/term"
 )
@@ -45,7 +46,27 @@ func canQuery(f *os.File) bool {
 		return false
 	}
 	flags, err := unix.FcntlInt(f.Fd(), unix.F_GETFL, 0)
-	return err == nil && flags&unix.O_ACCMODE == unix.O_RDWR
+	return err == nil && flags&unix.O_ACCMODE == unix.O_RDWR && inForeground(f)
+}
+
+// inForeground reports whether job control lets the process query `f`: it is
+// not the controlling terminal, or the process is in its foreground process
+// group. A background process would be stopped with SIGTTOU.
+func inForeground(f *os.File) bool {
+	foreground, err := unix.IoctlGetInt(int(f.Fd()), unix.TIOCGPGRP)
+	if err != nil {
+		return errors.Is(err, unix.ENOTTY)
+	}
+	self, err := unix.Getpgid(0)
+	return err == nil && ioctlPID(foreground) == self
+}
+
+// ioctlPID extracts the 32-bit pid_t an ioctl stored at the start of an int.
+func ioctlPID(value int) int {
+	if cpu.IsBigEndian {
+		return value >> (strconv.IntSize - 32) //nolint:mnd // The width of pid_t.
+	}
+	return value
 }
 
 func queryBackground(f *os.File) (uint8, uint8, uint8, bool) {
