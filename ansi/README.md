@@ -9,6 +9,7 @@ Package `ansi` provides ANSI-aware text wrapping, hyperlinks, and TTY fallback.
 ## Index
 
 - [Constants](<#constants>)
+- [func ClearProgramStatusID(id string) string](<#ClearProgramStatusID>)
 - [func CursorBackward(n int) string](<#CursorBackward>)
 - [func CursorDown(n int) string](<#CursorDown>)
 - [func CursorForward(n int) string](<#CursorForward>)
@@ -32,6 +33,7 @@ Package `ansi` provides ANSI-aware text wrapping, hyperlinks, and TTY fallback.
 - [func SetCursorStyle(style int) string](<#SetCursorStyle>)
 - [func SetIconName(s string) string](<#SetIconName>)
 - [func SetIconNameWindowTitle(s string) string](<#SetIconNameWindowTitle>)
+- [func SetProgramStatus(status ProgramStatus) string](<#SetProgramStatus>)
 - [func SetWindowTitle(s string) string](<#SetWindowTitle>)
 - [func StringWidth(s string) int](<#StringWidth>)
 - [func StringWidthWc(s string) int](<#StringWidthWc>)
@@ -54,6 +56,9 @@ Package `ansi` provides ANSI-aware text wrapping, hyperlinks, and TTY fallback.
 - [type Option](<#Option>)
   - [func WithHyperlinkFallback(fallback HyperlinkFallback) Option](<#WithHyperlinkFallback>)
   - [func WithTerminal(v bool) Option](<#WithTerminal>)
+- [type ProgramState](<#ProgramState>)
+- [type ProgramStatus](<#ProgramStatus>)
+- [type ProgramStatusKind](<#ProgramStatusKind>)
 - [type WrapOption](<#WrapOption>)
   - [func WithBreakpoints(chars string) WrapOption](<#WithBreakpoints>)
   - [func WithPreserveStyle(preserve bool) WrapOption](<#WithPreserveStyle>)
@@ -220,6 +225,29 @@ const (
 )
 ```
 
+<a name="ProgramStateIdle"></a>Program states.
+
+```go
+const (
+    ProgramStateIdle    = xansi.ProgramStateIdle
+    ProgramStateWorking = xansi.ProgramStateWorking
+    ProgramStateDone    = xansi.ProgramStateDone
+    ProgramStateBlocked = xansi.ProgramStateBlocked
+    ProgramStateError   = xansi.ProgramStateError
+    ProgramStateClear   = xansi.ProgramStateClear
+)
+```
+
+<a name="ProgramStatusKindPermission"></a>Reasons a blocked program needs user input.
+
+```go
+const (
+    ProgramStatusKindPermission = xansi.ProgramStatusKindPermission
+    ProgramStatusKindQuestion   = xansi.ProgramStatusKindQuestion
+    ProgramStatusKindAuth       = xansi.ProgramStatusKindAuth
+)
+```
+
 <a name="WcWidth"></a>Display width methods.
 
 ```go
@@ -241,6 +269,12 @@ const CSI = "\x1b["
 const ClearLine = xansi.EraseEntireLine + "\r"
 ```
 
+<a name="ClearProgramStatus"></a>**ClearProgramStatus** removes every program status record on the terminal.
+
+```go
+const ClearProgramStatus = xansi.ClearProgramStatus
+```
+
 <a name="CursorHomePosition"></a>**CursorHomePosition** moves the cursor to row 1, column 1 (`"\x1b[H"`).
 
 ```go
@@ -253,11 +287,27 @@ const CursorHomePosition = xansi.CursorHomePosition
 const RequestNameVersion = xansi.RequestNameVersion
 ```
 
+<a name="RequestProgramStatusSupport"></a>**RequestProgramStatusSupport** asks the terminal whether it supports program status reports. A supporting terminal replies with OSC 7501 ; ? ST.
+
+```go
+const RequestProgramStatusSupport = xansi.RequestProgramStatusSupport
+```
+
 <a name="ResetStyle"></a>**ResetStyle** is the SGR reset sequence (`"\x1b[m"`): clears all text attributes and colours. Included because writing any styled output typically requires emitting this afterwards.
 
 ```go
 const ResetStyle = xansi.ResetStyle
 ```
+
+<a name="ClearProgramStatusID"></a>
+
+## func [ClearProgramStatusID](<https://github.com/gechr/x/blob/main/ansi/programstatus.go#L51>)
+
+```go
+func ClearProgramStatusID(id string) string
+```
+
+**ClearProgramStatusID** returns the sequence that removes the record with `id` and every record beneath it. An empty `id` removes every record. It returns an empty string if `id` is invalid.
 
 <a name="CursorBackward"></a>
 
@@ -507,6 +557,16 @@ func SetIconNameWindowTitle(s string) string
 ```
 
 **SetIconNameWindowTitle** sets both the icon name and window title in a single sequence (OSC 0).
+
+<a name="SetProgramStatus"></a>
+
+## func [SetProgramStatus](<https://github.com/gechr/x/blob/main/ansi/programstatus.go#L44>)
+
+```go
+func SetProgramStatus(status ProgramStatus) string
+```
+
+**SetProgramStatus** returns the OSC 7501 sequence for `status`. Control characters in the title and message become spaces, and both are truncated to the protocol limits. It returns an empty string if the state is unknown or the ID is invalid.
 
 <a name="SetWindowTitle"></a>
 
@@ -843,6 +903,36 @@ func WithTerminal(v bool) Option
 ```
 
 **WithTerminal** sets whether the output target is a terminal.
+
+<a name="ProgramState"></a>
+
+## type [ProgramState](<https://github.com/gechr/x/blob/main/ansi/programstatus.go#L11>)
+
+**ProgramState** describes a program's current activity.
+
+```go
+type ProgramState = xansi.ProgramState
+```
+
+<a name="ProgramStatus"></a>
+
+## type [ProgramStatus](<https://github.com/gechr/x/blob/main/ansi/programstatus.go#L8>)
+
+**ProgramStatus** describes a terminal program status report (OSC 7501). Every report replaces the addressed record, so repeat App and Title on each update. Progress is indeterminate unless HasProgress is true.
+
+```go
+type ProgramStatus = xansi.ProgramStatus
+```
+
+<a name="ProgramStatusKind"></a>
+
+## type [ProgramStatusKind](<https://github.com/gechr/x/blob/main/ansi/programstatus.go#L14>)
+
+**ProgramStatusKind** describes why a blocked program needs user input.
+
+```go
+type ProgramStatusKind = xansi.ProgramStatusKind
+```
 
 <a name="WrapOption"></a>
 
