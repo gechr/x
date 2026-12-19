@@ -17,11 +17,14 @@ Package `ansi` provides ANSI-aware text wrapping, hyperlinks, and TTY fallback.
 - [func CursorPosition(col, row int) string](<#CursorPosition>)
 - [func CursorPreviousLine(n int) string](<#CursorPreviousLine>)
 - [func CursorUp(n int) string](<#CursorUp>)
+- [func Cut(s string, left, right int) string](<#Cut>)
 - [func DeleteCharacter(n int) string](<#DeleteCharacter>)
 - [func DeleteLine(n int) string](<#DeleteLine>)
 - [func EraseCharacter(n int) string](<#EraseCharacter>)
 - [func EraseDisplay(n int) string](<#EraseDisplay>)
 - [func EraseLine(n int) string](<#EraseLine>)
+- [func FirstGraphemeCluster\[T string | \[\]byte\](b T, m Method) (T, int)](<#FirstGraphemeCluster>)
+- [func Hardwrap(s string, limit int, preserveSpace bool) string](<#Hardwrap>)
 - [func InsertCharacter(n int) string](<#InsertCharacter>)
 - [func InsertLine(n int) string](<#InsertLine>)
 - [func ScrollDown(n int) string](<#ScrollDown>)
@@ -31,8 +34,12 @@ Package `ansi` provides ANSI-aware text wrapping, hyperlinks, and TTY fallback.
 - [func SetIconNameWindowTitle(s string) string](<#SetIconNameWindowTitle>)
 - [func SetWindowTitle(s string) string](<#SetWindowTitle>)
 - [func StringWidth(s string) int](<#StringWidth>)
+- [func StringWidthWc(s string) int](<#StringWidthWc>)
 - [func Strip(s string) string](<#Strip>)
 - [func Truncate(s string, length int, tail string) string](<#Truncate>)
+- [func TruncateLeft(s string, n int, prefix string) string](<#TruncateLeft>)
+- [func TruncateLeftWc(s string, n int, prefix string) string](<#TruncateLeftWc>)
+- [func TruncateWc(s string, length int, tail string) string](<#TruncateWc>)
 - [func WrapHard(s string, width int) string](<#WrapHard>)
 - [func WrapSoft(s string, width int) string](<#WrapSoft>)
 - [type ANSI](<#ANSI>)
@@ -102,6 +109,15 @@ const (
 )
 ```
 
+<a name="SaveCursor"></a>Cursor save/restore (DECSC / DECRC). Unlike [SaveCursorPosition](<#SaveCursorPosition>), these also save and restore text attributes and character set state, and work on terminals that treat CSI s as a margin command.
+
+```go
+const (
+    SaveCursor    = xansi.SaveCursor
+    RestoreCursor = xansi.RestoreCursor
+)
+```
+
 <a name="Focus"></a>**Focus** reporting events (terminal → app, when focus events are enabled).
 
 ```go
@@ -163,6 +179,10 @@ const (
     // RequestPrimaryDeviceAttributes asks the terminal to identify itself
     // (DA1). Reply format varies by terminal.
     RequestPrimaryDeviceAttributes = xansi.RequestPrimaryDeviceAttributes
+
+    // RequestBackgroundColor asks the terminal for its background colour
+    // (OSC 11). The reply is OSC 11 ; rgb:<r>/<g>/<b>.
+    RequestBackgroundColor = xansi.RequestBackgroundColor
 )
 ```
 
@@ -333,9 +353,19 @@ Output:
 
 </details>
 
+<a name="Cut"></a>
+
+## func [Cut](<https://github.com/gechr/x/blob/main/ansi/text.go#L60>)
+
+```go
+func Cut(s string, left, right int) string
+```
+
+**Cut** returns the cells of a string between columns `left` (inclusive) and `right` (exclusive). ANSI escape codes are preserved.
+
 <a name="DeleteCharacter"></a>
 
-## func [DeleteCharacter](<https://github.com/gechr/x/blob/main/ansi/escape.go#L161>)
+## func [DeleteCharacter](<https://github.com/gechr/x/blob/main/ansi/escape.go#L173>)
 
 ```go
 func DeleteCharacter(n int) string
@@ -345,7 +375,7 @@ func DeleteCharacter(n int) string
 
 <a name="DeleteLine"></a>
 
-## func [DeleteLine](<https://github.com/gechr/x/blob/main/ansi/escape.go#L153>)
+## func [DeleteLine](<https://github.com/gechr/x/blob/main/ansi/escape.go#L165>)
 
 ```go
 func DeleteLine(n int) string
@@ -383,9 +413,29 @@ func EraseLine(n int) string
 
 **EraseLine** returns the EL sequence. `n` selects the variant: 0 = right of cursor, 1 = left of cursor, 2 = entire line.
 
+<a name="FirstGraphemeCluster"></a>
+
+## func [FirstGraphemeCluster](<https://github.com/gechr/x/blob/main/ansi/text.go#L73>)
+
+```go
+func FirstGraphemeCluster[T string | []byte](b T, m Method) (T, int)
+```
+
+**FirstGraphemeCluster** returns the first grapheme cluster of `b` and its display width in cells, measured with method `m`.
+
+<a name="Hardwrap"></a>
+
+## func [Hardwrap](<https://github.com/gechr/x/blob/main/ansi/text.go#L67>)
+
+```go
+func Hardwrap(s string, limit int, preserveSpace bool) string
+```
+
+**Hardwrap** wraps a string at exactly `limit` cells, breaking words where needed. If `preserveSpace` is false, leading spaces on each new line are dropped. ANSI escape codes are preserved.
+
 <a name="InsertCharacter"></a>
 
-## func [InsertCharacter](<https://github.com/gechr/x/blob/main/ansi/escape.go#L157>)
+## func [InsertCharacter](<https://github.com/gechr/x/blob/main/ansi/escape.go#L169>)
 
 ```go
 func InsertCharacter(n int) string
@@ -395,7 +445,7 @@ func InsertCharacter(n int) string
 
 <a name="InsertLine"></a>
 
-## func [InsertLine](<https://github.com/gechr/x/blob/main/ansi/escape.go#L149>)
+## func [InsertLine](<https://github.com/gechr/x/blob/main/ansi/escape.go#L161>)
 
 ```go
 func InsertLine(n int) string
@@ -405,7 +455,7 @@ func InsertLine(n int) string
 
 <a name="ScrollDown"></a>
 
-## func [ScrollDown](<https://github.com/gechr/x/blob/main/ansi/escape.go#L143>)
+## func [ScrollDown](<https://github.com/gechr/x/blob/main/ansi/escape.go#L155>)
 
 ```go
 func ScrollDown(n int) string
@@ -415,7 +465,7 @@ func ScrollDown(n int) string
 
 <a name="ScrollUp"></a>
 
-## func [ScrollUp](<https://github.com/gechr/x/blob/main/ansi/escape.go#L139>)
+## func [ScrollUp](<https://github.com/gechr/x/blob/main/ansi/escape.go#L151>)
 
 ```go
 func ScrollUp(n int) string
@@ -425,7 +475,7 @@ func ScrollUp(n int) string
 
 <a name="SetCursorStyle"></a>
 
-## func [SetCursorStyle](<https://github.com/gechr/x/blob/main/ansi/escape.go#L173>)
+## func [SetCursorStyle](<https://github.com/gechr/x/blob/main/ansi/escape.go#L185>)
 
 ```go
 func SetCursorStyle(style int) string
@@ -440,7 +490,7 @@ func SetCursorStyle(style int) string
 
 <a name="SetIconName"></a>
 
-## func [SetIconName](<https://github.com/gechr/x/blob/main/ansi/escape.go#L181>)
+## func [SetIconName](<https://github.com/gechr/x/blob/main/ansi/escape.go#L193>)
 
 ```go
 func SetIconName(s string) string
@@ -450,7 +500,7 @@ func SetIconName(s string) string
 
 <a name="SetIconNameWindowTitle"></a>
 
-## func [SetIconNameWindowTitle](<https://github.com/gechr/x/blob/main/ansi/escape.go#L185>)
+## func [SetIconNameWindowTitle](<https://github.com/gechr/x/blob/main/ansi/escape.go#L197>)
 
 ```go
 func SetIconNameWindowTitle(s string) string
@@ -460,7 +510,7 @@ func SetIconNameWindowTitle(s string) string
 
 <a name="SetWindowTitle"></a>
 
-## func [SetWindowTitle](<https://github.com/gechr/x/blob/main/ansi/escape.go#L178>)
+## func [SetWindowTitle](<https://github.com/gechr/x/blob/main/ansi/escape.go#L190>)
 
 ```go
 func SetWindowTitle(s string) string
@@ -493,6 +543,16 @@ Output:
 ```
 
 </details>
+
+<a name="StringWidthWc"></a>
+
+## func [StringWidthWc](<https://github.com/gechr/x/blob/main/ansi/text.go#L35>)
+
+```go
+func StringWidthWc(s string) int
+```
+
+**StringWidthWc** returns the display width of a string in cells, like [StringWidth](<#StringWidth>), but measures each rune with wcwidth instead of grapheme clustering.
 
 <a name="Strip"></a>
 
@@ -541,6 +601,36 @@ Hello, …
 ```
 
 </details>
+
+<a name="TruncateLeft"></a>
+
+## func [TruncateLeft](<https://github.com/gechr/x/blob/main/ansi/text.go#L47>)
+
+```go
+func TruncateLeft(s string, n int, prefix string) string
+```
+
+**TruncateLeft** removes `n` cells from the start of a string, prepending `prefix` if anything was removed. ANSI escape codes are preserved.
+
+<a name="TruncateLeftWc"></a>
+
+## func [TruncateLeftWc](<https://github.com/gechr/x/blob/main/ansi/text.go#L54>)
+
+```go
+func TruncateLeftWc(s string, n int, prefix string) string
+```
+
+**TruncateLeftWc** removes `n` cells from the start of a string, like [TruncateLeft](<#TruncateLeft>), but measures each rune with wcwidth instead of grapheme clustering.
+
+<a name="TruncateWc"></a>
+
+## func [TruncateWc](<https://github.com/gechr/x/blob/main/ansi/text.go#L41>)
+
+```go
+func TruncateWc(s string, length int, tail string) string
+```
+
+**TruncateWc** truncates a string to a given cell width, like [Truncate](<#Truncate>), but measures each rune with wcwidth instead of grapheme clustering.
 
 <a name="WrapHard"></a>
 

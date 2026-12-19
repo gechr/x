@@ -48,6 +48,9 @@ func TestModeConstants(t *testing.T) {
 	assert.Equal(t, "\x1b[H", ansi.CursorHomePosition)
 	assert.Equal(t, "\x1b[s", ansi.SaveCursorPosition)
 	assert.Equal(t, "\x1b[u", ansi.RestoreCursorPosition)
+	assert.Equal(t, "\x1b7", ansi.SaveCursor)
+	assert.Equal(t, "\x1b8", ansi.RestoreCursor)
+	assert.Equal(t, "\x1b]11;?\x07", ansi.RequestBackgroundColor)
 }
 
 func TestScrollAndEdit(t *testing.T) {

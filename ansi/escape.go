@@ -84,6 +84,14 @@ const (
 	RestoreCursorPosition = xansi.RestoreCurrentCursorPosition
 )
 
+// Cursor save/restore (DECSC / DECRC). Unlike [SaveCursorPosition], these
+// also save and restore text attributes and character set state, and work
+// on terminals that treat CSI s as a margin command.
+const (
+	SaveCursor    = xansi.SaveCursor
+	RestoreCursor = xansi.RestoreCursor
+)
+
 // Focus reporting events (terminal → app, when focus events are enabled).
 const (
 	Focus = xansi.Focus
@@ -130,6 +138,10 @@ const (
 	// RequestPrimaryDeviceAttributes asks the terminal to identify itself
 	// (DA1). Reply format varies by terminal.
 	RequestPrimaryDeviceAttributes = xansi.RequestPrimaryDeviceAttributes
+
+	// RequestBackgroundColor asks the terminal for its background colour
+	// (OSC 11). The reply is OSC 11 ; rgb:<r>/<g>/<b>.
+	RequestBackgroundColor = xansi.RequestBackgroundColor
 )
 
 // Scrolling.
