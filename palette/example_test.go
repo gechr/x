@@ -31,7 +31,7 @@ func ExamplePalette_Avoiding() {
 
 	fmt.Println(len(p))
 	// Output:
-	// 20
+	// 17
 }
 
 func ExampleSemanticDark() {
@@ -69,9 +69,9 @@ func ExampleAuto() {
 		_ = p.Color(entity)
 	}
 
-	// Force the true-color palette regardless of detection.
-	p = palette.Auto(palette.WithTrueColor())
+	// Force the dark true-color palette regardless of detection.
+	p = palette.Auto(palette.WithTrueColor(), palette.WithDark(true))
 	fmt.Println(len(p))
 	// Output:
-	// 23
+	// 18
 }

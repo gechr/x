@@ -168,15 +168,15 @@ for _, entity := range []string{"alpha", "beta", "alpha"} {
     _ = p.Color(entity)
 }
 
-// Force the true-color palette regardless of detection.
-p = palette.Auto(palette.WithTrueColor())
+// Force the dark true-color palette regardless of detection.
+p = palette.Auto(palette.WithTrueColor(), palette.WithDark(true))
 fmt.Println(len(p))
 ```
 
 Output:
 
 ```text
-23
+18
 ```
 
 </details>
@@ -209,17 +209,17 @@ func DefaultLight() Palette
 func TrueColorDark() Palette
 ```
 
-**TrueColorDark** returns the 24-bit palette tuned for dark backgrounds. Every color clears 4.5:1 contrast against #1e1e1e and sits at least 0.08 CIEDE2000 from every other, and colors are ordered so that consecutive entries stay distinct from one another as well. Each call returns a fresh palette the caller owns.
+**TrueColorDark** returns the 24-bit palette tuned for dark backgrounds. Every color clears 4.5:1 contrast against #1e1e1e and sits at least 0.10 CIEDE2000 from every other, and colors are ordered so that consecutive entries stay distinct from one another as well. Each call returns a fresh palette the caller owns.
 
 <a name="TrueColorLight"></a>
 
-### func [TrueColorLight](<https://github.com/gechr/x/blob/main/palette/truecolor.go#L20>)
+### func [TrueColorLight](<https://github.com/gechr/x/blob/main/palette/truecolor.go#L34>)
 
 ```go
 func TrueColorLight() Palette
 ```
 
-**TrueColorLight** returns the 24-bit palette tuned for light backgrounds, ordered like [TrueColorDark](<#TrueColorDark>) but measured against #fafafa.
+**TrueColorLight** returns the 24-bit palette tuned for light backgrounds. Every color clears 4.5:1 contrast against #fafafa and sits at least 0.13 CIEDE2000 from every other, and colors are ordered so that the most distinct come first.
 
 <a name="Palette.Assigner"></a>
 
@@ -259,7 +259,7 @@ fmt.Println(len(p))
 Output:
 
 ```text
-20
+17
 ```
 
 </details>

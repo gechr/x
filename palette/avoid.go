@@ -13,7 +13,7 @@ import (
 // go-colorful's scale where a just-noticeable difference is roughly 0.01
 // (conventional ΔE2000 divided by 100). 0.16 removes look-alikes that could
 // be mistaken for a reserved color at a glance, while a four-color reserved
-// set still leaves over half of the true-color palettes standing.
+// set still leaves over a third of the true-color palettes standing.
 const minReservedDistance = 0.16
 
 // Avoiding returns a new palette without the colors that sit perceptually

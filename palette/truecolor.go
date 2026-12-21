@@ -1,28 +1,55 @@
 package palette
 
 // TrueColorDark returns the 24-bit palette tuned for dark backgrounds. Every
-// color clears 4.5:1 contrast against #1e1e1e and sits at least 0.08 CIEDE2000
+// color clears 4.5:1 contrast against #1e1e1e and sits at least 0.10 CIEDE2000
 // from every other, and colors are ordered so that consecutive entries stay
 // distinct from one another as well. Each call returns a fresh palette the
 // caller owns.
 func TrueColorDark() Palette {
 	return hexColors(
-		"#00ccff", "#fffe44", "#66ff66", "#ff3366", "#ff75ff",
-		"#ffa500", "#2d81fe", "#3dffec", "#c087f5", "#f44527",
-		"#d4ffa1", "#62ce34", "#0caeb6", "#ffacc8", "#e554e2",
-		"#aaaf03", "#ff8938", "#ff6699", "#a6ea5a", "#ffcc00",
-		"#f76e6e", "#e5b46b", "#83acff",
+		"#00ccff",
+		"#ff3366",
+		"#66ff66",
+		"#ffcc00",
+		"#ff75ff",
+		"#ffa500",
+		"#24b418",
+		"#f0f090",
+		"#c0a8fc",
+		"#009cf0",
+		"#a8c000",
+		"#6c84fc",
+		"#54d89c",
+		"#a86cd8",
+		"#ff6699",
+		"#3dffec",
+		"#fc9c78",
+		"#37956f",
 	)
 }
 
-// TrueColorLight returns the 24-bit palette tuned for light backgrounds,
-// ordered like [TrueColorDark] but measured against #fafafa.
+// TrueColorLight returns the 24-bit palette tuned for light backgrounds. Every
+// color clears 4.5:1 contrast against #fafafa and sits at least 0.13 CIEDE2000
+// from every other, and colors are ordered so that the most distinct come first.
 func TrueColorLight() Palette {
 	return hexColors(
-		"#8231df", "#5d6704", "#d9300c", "#15789c", "#9f0053",
-		"#027355", "#2909b0", "#966501", "#b20303", "#556dc6",
-		"#db047e", "#0d8609", "#350078", "#2210f4", "#6d0000",
-		"#e00131", "#ca1bb2", "#055901", "#5f0169", "#0249c9",
-		"#5c3db6", "#a10197", "#6a019f",
+		"#3c500a",
+		"#be00d2",
+		"#dc0a14",
+		"#006e96",
+		"#a05a00",
+		"#00786e",
+		"#8c0028",
+		"#781464",
+		"#d2146e",
+		"#5000be",
+		"#465afa",
+		"#786e00",
+		"#1e468c",
+		"#78320a",
+		"#5a4614",
+		"#005032",
+		"#50780a",
+		"#1e7846",
 	)
 }

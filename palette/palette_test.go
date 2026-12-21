@@ -50,18 +50,26 @@ func TestColorSingleton(t *testing.T) {
 	require.Equal(t, only, p.Color("anything"))
 }
 
-func TestTrueColorPalettesAreDistinct(t *testing.T) {
-	for name, p := range map[string]palette.Palette{
-		"dark":  palette.TrueColorDark(),
-		"light": palette.TrueColorLight(),
+func TestTrueColorPalettesAreLegibleAndDistinct(t *testing.T) {
+	for name, tc := range map[string]struct {
+		palette     palette.Palette
+		background  color.Color
+		size        int
+		minDistance float64
+	}{
+		"dark":  {palette.TrueColorDark(), lipgloss.Color("#1e1e1e"), 18, 0.10},
+		"light": {palette.TrueColorLight(), lipgloss.Color("#fafafa"), 18, 0.13},
 	} {
-		require.Len(t, p, 23, name)
+		t.Run(name, func(t *testing.T) {
+			require.Len(t, tc.palette, tc.size)
 
-		seen := map[color.Color]bool{}
-		for _, c := range p {
-			require.False(t, seen[c], name, c)
-			seen[c] = true
-		}
+			for i, a := range tc.palette {
+				require.GreaterOrEqual(t, contrastRatio(a, tc.background), minContrastRatio, a)
+				for _, b := range tc.palette[i+1:] {
+					require.GreaterOrEqual(t, distance(t, a, b), tc.minDistance, "%v %v", a, b)
+				}
+			}
+		})
 	}
 }
 
@@ -69,7 +77,6 @@ func TestTrueColorAdaptsToBackground(t *testing.T) {
 	dark := palette.TrueColorDark()
 	light := palette.TrueColorLight()
 
-	require.Len(t, light, len(dark))
 	require.NotEqual(t, []color.Color(dark), []color.Color(light))
 }
 
@@ -107,7 +114,11 @@ func TestAutoReturnsNonEmptyPalette(t *testing.T) {
 func TestAutoWithTrueColorForcesTrueColor(t *testing.T) {
 	// The override alone must select the true-color palette, whatever the
 	// terminal running the test supports.
-	require.Len(t, palette.Auto(palette.WithTrueColor()), 23)
+	require.Contains(
+		t,
+		[]palette.Palette{palette.TrueColorDark(), palette.TrueColorLight()},
+		palette.Auto(palette.WithTrueColor()),
+	)
 }
 
 func TestAutoWithDarkSelectsVariant(t *testing.T) {

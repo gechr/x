@@ -22,9 +22,8 @@ func TestAvoidingRemovesLookalikes(t *testing.T) {
 	for _, c := range p {
 		require.GreaterOrEqual(t, distance(t, themeRed, c), palette.MinReservedDistance)
 	}
-	for _, lookalike := range []string{"#ffacc8", "#f368d3", "#e6577d", "#f98a7e"} {
-		require.NotContains(t, p, lipgloss.Color(lookalike))
-	}
+	require.Contains(t, palette.TrueColorDark(), lipgloss.Color("#ff6699"))
+	require.NotContains(t, p, lipgloss.Color("#ff6699"))
 }
 
 func TestAvoidingPreservesOrder(t *testing.T) {
